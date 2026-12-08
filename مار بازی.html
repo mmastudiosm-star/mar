@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🔥 مار هوشمند</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            width: 100%;
+            min-height: 100%;
+            background: #0a0e17;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse at 20% 50%, rgba(255, 50, 50, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 50%, rgba(255, 50, 50, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .game-wrapper {
+            position: relative;
+            z-index: 1;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 25px 30px;
+            box-shadow: 
+                0 30px 80px rgba(0, 0, 0, 0.8),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 0 100px rgba(255, 50, 50, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            max-width: 750px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 10px auto;
+        }
+        
+        .game-title {
+            color: #fff;
+            font-size: 2.2em;
+            margin-bottom: 12px;
+            text-shadow: 0 0 40px rgba(255, 50, 50, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .game-title span {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24, #ff6b6b);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientMove 2s ease-in-out infinite;
+        }
+        
+        @keyframes gradientMove {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .game-title .fire-icon {
+            display: inline-block;
+            animation: fireBounce 0.5s ease-in-out infinite alternate;
+        }
+        
+        @keyframes fireBounce {
+            0% { transform: scale(1) rotate(-5deg); }
+            100% { transform: scale(1.1) rotate(5deg); }
+        }
+        
+        .game-header {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 12px 18px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            width: 100%;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .stat-item {
+            color: #fff;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 5px 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            transition: all 0.3s ease;
+        }
+        
+        .stat-item .icon { font-size: 1em; }
+        .stat-item .label { color: rgba(255, 255, 255, 0.4); font-size: 0.7em; }
+        .stat-item .value { font-weight: bold; color: #ff6b6b; font-size: 1.1em; min-width: 20px; }
+        .stat-item .value.gold { color: #ffd700; }
+        .stat-item .value.level-badge { 
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+        }
+        .stat-item .value.level-badge.easy { background: rgba(72, 187, 120, 0.3); color: #48bb78; }
+        .stat-item .value.level-badge.medium { background: rgba(237, 137, 54, 0.3); color: #ed8936; }
+        .stat-item .value.level-badge.hard { background: rgba(252, 129, 129, 0.3); color: #fc8181; }
+        .stat-item .value.level-badge.pro { background: rgba(255, 215, 0, 0.3); color: #ffd700; }
+        
+        #gameCanvas {
+            border-radius: 18px;
+            display: block;
+            margin: 10px auto;
+            box-shadow: 
+                0 0 80px rgba(255, 50, 50, 0.08),
+                inset 0 0 80px rgba(0, 0, 0, 0.3),
+                0 20px 60px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 600px;
+            height: auto;
+            aspect-ratio: 1/1;
+            cursor: pointer;
+            background: #0a0e17;
+            touch-action: none;
+        }
+        
+        .controls {
+            margin-top: 12px;
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+            min-width: 40px;
+        }
+        
+        .btn:hover { transform: translateY(-2px) scale(1.02); }
+        .btn:active { transform: scale(0.95); }
+        
+        .btn-start {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            padding: 8px 24px;
+            box-shadow: 0 5px 30px rgba(255, 50, 50, 0.3);
+        }
+        .btn-start:hover { box-shadow: 0 8px 40px rgba(255, 50, 50, 0.5); }
+        
+        .btn-test {
+            background: linear-gradient(135deg, #a29bfe, #6c5ce7);
+            padding: 8px 24px;
+            box-shadow: 0 5px 30px rgba(108, 92, 231, 0.3);
+            animation: testPulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes testPulse {
+            0%, 100% { box-shadow: 0 5px 30px rgba(108, 92, 231, 0.3); }
+            50% { box-shadow: 0 5px 50px rgba(108, 92, 231, 0.6); }
+        }
+        
+        .btn-pause { background: linear-gradient(135deg, #f093fb, #f5576c); }
+        .btn-reset { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+        .btn-sound { background: linear-gradient(135deg, #a18cd1, #fbc2eb); }
+        
+        .game-status {
+            margin-top: 10px;
+            font-size: 1em;
+            font-weight: bold;
+            padding: 10px 20px;
+            border-radius: 14px;
+            background: rgba(0, 0, 0, 0.3);
+            width: 100%;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            transition: all 0.3s;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .game-status .level-result {
+            display: inline-block;
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+        
+        .game-status .level-result.easy { background: rgba(72, 187, 120, 0.3); color: #48bb78; }
+        .game-status .level-result.medium { background: rgba(237, 137, 54, 0.3); color: #ed8936; }
+        .game-status .level-result.hard { background: rgba(252, 129, 129, 0.3); color: #fc8181; }
+        .game-status .level-result.pro { background: rgba(255, 215, 0, 0.3); color: #ffd700; }
+        
+        .game-status.success { color: #48bb78; }
+        .game-status.danger { color: #ff6b6b; animation: dangerPulse 0.5s ease-in-out infinite alternate; }
+        .game-status.testing { color: #a29bfe; animation: testPulseText 0.8s ease-in-out infinite alternate; }
+        
+        @keyframes dangerPulse {
+            0% { opacity: 0.7; transform: scale(0.98); }
+            100% { opacity: 1; transform: scale(1.02); }
+        }
+        
+        @keyframes testPulseText {
+            0% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+        
+        .mobile-controls {
+            display: none;
+            margin-top: 12px;
+            gap: 8px;
+            justify-content: center;
+        }
+        
+        .mobile-grid {
+            display: grid;
+            grid-template-columns: 65px 65px 65px;
+            grid-template-rows: 65px 65px 65px;
+            gap: 6px;
+        }
+        
+        .mobile-btn {
+            width: 65px;
+            height: 65px;
+            border-radius: 16px;
+            border: none;
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.15s;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .mobile-btn:active { transform: scale(0.9); background: rgba(255, 50, 50, 0.2); }
+        .mobile-grid .mobile-btn:nth-child(1) { grid-column: 2; grid-row: 1; }
+        .mobile-grid .mobile-btn:nth-child(2) { grid-column: 1; grid-row: 2; }
+        .mobile-grid .mobile-btn:nth-child(3) { grid-column: 2; grid-row: 2; background: rgba(255, 50, 50, 0.15); }
+        .mobile-grid .mobile-btn:nth-child(4) { grid-column: 3; grid-row: 2; }
+        .mobile-grid .mobile-btn:nth-child(5) { grid-column: 2; grid-row: 3; }
+        
+        .combo-display {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4em;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 0 0 60px rgba(255, 215, 0, 0.5);
+            pointer-events: none;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 50;
+        }
+        
+        .combo-display.show {
+            opacity: 1;
+            animation: comboPop 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+        }
+        
+        @keyframes comboPop {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.5); opacity: 1; }
+            100% { transform: translate(-50%, -60%) scale(1); opacity: 0; }
+        }
+        
+        .flash-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 40;
+            opacity: 0;
+            transition: opacity 0.1s;
+        }
+        
+        .flash-overlay.active { opacity: 1; }
+        
+        .particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+        
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: particleFly 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        
+        @keyframes particleFly {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+        
+        .test-progress {
+            width: 100%;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            margin-top: 10px;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .test-progress.active { display: block; }
+        
+        .test-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #a29bfe, #6c5ce7);
+            border-radius: 2px;
+            transition: width 0.1s linear;
+            width: 0%;
+        }
+        
+        .test-stats {
+            display: none;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 8px;
+            font-size: 0.85em;
+            color: rgba(255,255,255,0.6);
+        }
+        
+        .test-stats.active { display: flex; }
+        
+        .test-stats span { 
+            background: rgba(255,255,255,0.05); 
+            padding: 4px 12px; 
+            border-radius: 8px;
+        }
+        
+        .test-stats .stat-hit { color: #a29bfe; }
+        .test-stats .stat-miss { color: #ff6b6b; }
+        .test-stats .stat-time { color: #ffd700; }
+        
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .game-wrapper { padding: 15px; border-radius: 20px; max-width: 100%; }
+            .game-title { font-size: 1.6em; }
+            .game-header { padding: 8px 12px; gap: 6px; }
+            .stat-item { font-size: 0.75em; padding: 4px 8px; }
+            #gameCanvas { max-width: 100%; border-radius: 14px; }
+            .btn { padding: 6px 12px; font-size: 0.75em; }
+            .btn-start, .btn-test { padding: 6px 16px; }
+            .mobile-controls { display: flex; }
+            .mobile-btn { width: 55px; height: 55px; font-size: 1.2em; }
+            .mobile-grid { grid-template-columns: 55px 55px 55px; grid-template-rows: 55px 55px 55px; gap: 5px; }
+            .game-status { font-size: 0.8em; padding: 6px 12px; min-height: 40px; }
+            .combo-display { font-size: 3em; }
+            .test-stats { font-size: 0.7em; gap: 10px; flex-wrap: wrap; }
+        }
+        
+        @media (max-width: 480px) {
+            .game-title { font-size: 1.3em; }
+            .stat-item { font-size: 0.65em; padding: 3px 6px; }
+            .btn { font-size: 0.65em; padding: 4px 8px; }
+            .mobile-btn { width: 48px; height: 48px; font-size: 1em; }
+            .mobile-grid { grid-template-columns: 48px 48px 48px; grid-template-rows: 48px 48px 48px; gap: 4px; }
+            .combo-display { font-size: 2.5em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles-container" id="particles"></div>
+    <div class="flash-overlay" id="flashOverlay" style="background: radial-gradient(circle, rgba(255,50,50,0.3), transparent);"></div>
+    <div class="combo-display" id="comboDisplay">🔥 COMBO!</div>
+    
+    <div class="game-wrapper">
+        <div class="game-container">
+            <div class="game-title">
+                <span class="fire-icon">🔥</span>
+                <span>مار هوشمند</span>
+            </div>
+            
+            <div class="game-header">
+                <div class="stat-item"><span class="icon">🍎</span><span class="label">امتیاز</span><span class="value" id="scoreDisplay">0</span></div>
+                <div class="stat-item"><span class="icon">📏</span><span class="label">طول</span><span class="value" id="lengthDisplay">3</span></div>
+                <div class="stat-item"><span class="icon">🏆</span><span class="label">بهترین</span><span class="value gold" id="highScoreDisplay">0</span></div>
+                <div class="stat-item"><span class="icon">🎯</span><span class="label">سطح</span><span class="value level-badge medium" id="levelDisplay">متوسط</span></div>
+                <div class="stat-item"><span class="icon">⚡</span><span class="label">سرعت</span><span class="value" id="speedDisplay">12</span></div>
+            </div>
+            
+            <canvas id="gameCanvas" width="600" height="600"></canvas>
+            
+            <div class="controls">
+                <button class="btn btn-test" onclick="startTest()">🧠 تست سطح</button>
+                <button class="btn btn-start" onclick="startGame()">🚀 شروع</button>
+                <button class="btn btn-pause" onclick="togglePause()">⏸</button>
+                <button class="btn btn-reset" onclick="resetGame()">🔄</button>
+                <button class="btn btn-sound" onclick="toggleSound()">🔊</button>
+            </div>
+            
+            <div class="mobile-controls">
+                <div class="mobile-grid">
+                    <button class="mobile-btn" onclick="mobileMove('up')">⬆</button>
+                    <button class="mobile-btn" onclick="mobileMove('left')">⬅</button>
+                    <button class="mobile-btn" onclick="mobileMove('pause')">⏸</button>
+                    <button class="mobile-btn" onclick="mobileMove('right')">➡</button>
+                    <button class="mobile-btn" onclick="mobileMove('down')">⬇</button>
+                </div>
+            </div>
+            
+            <div class="test-progress" id="testProgress">
+                <div class="test-progress-bar" id="testProgressBar"></div>
+            </div>
+            
+            <div class="test-stats" id="testStats">
+                <span class="stat-hit">🎯 ضربه: <strong id="testHitCount">0</strong></span>
+                <span class="stat-miss">❌ خطا: <strong id="testMissCount">0</strong></span>
+                <span class="stat-time">⚡ زمان: <strong id="testAvgTime">0</strong>ms</span>
+            </div>
+            
+            <div class="game-status success" id="statusDisplay">
+                🎯 دکمه <strong>🧠 تست سطح</strong> رو بزن تا سطحتو مشخص کنم!
+            </div>
+            <div style="height: 15px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // ===== تنظیمات =====
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const GRID_SIZE = 20;
+        const CELL_SIZE = canvas.width / GRID_SIZE;
+        
+        // ===== متغیرها =====
+        let snake = [], direction = {x:1,y:0}, nextDirection = {x:1,y:0};
+        let food = {}, specialFood = null, bombFood = null;
+        let score = 0, highScore = parseInt(localStorage.getItem('snakeHighScore')) || 0;
+        let speed = 12, baseSpeed = 12;
+        let gameLoop = null, gameRunning = false, gamePaused = false, gameOver = false;
+        let soundEnabled = true, animationFrame = 0, comboCount = 0, foodTimer = 0;
+        let cheatArmor = false;
+        
+        // ===== سیستم تعیین سطح (پویا) =====
+        let currentLevel = 'medium';
+        let isTesting = false;
+        let testPhase = 'idle';
+        let testStartTime = 0;
+        let testDuration = 10;
+        let testHitCount = 0;
+        let testMissCount = 0;
+        let testReactionTimes = [];
+        let testLoop = null;
+        let targetSpawnTimeout = null;
+        let currentTarget = null;
+        let targetVisible = false;
+        let lastTargetTime = 0;
+        let testStatsVisible = false;
+        
+        // ===== سطوح =====
+        const LEVELS = {
+            easy: { name: 'آسان', speed: 8, label: '🟢 مبتدی', class: 'easy', desc: 'برای شروع عالیه!' },
+            medium: { name: 'متوسط', speed: 12, label: '🟡 حرفه‌ای', class: 'medium', desc: 'چالش خوب!' },
+            hard: { name: 'سخت', speed: 18, label: '🔴 استاد', class: 'hard', desc: 'فقط برای حرفه‌ای‌ها!' },
+            pro: { name: 'حرفه‌ای', speed: 25, label: '⭐ افسانه‌ای', class: 'pro', desc: 'تو یک افسانه‌ای!' }
+        };
+        
+        // ===== صداها =====
+        let audioCtx = null;
+        function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+        function playTone(freq, duration, type = 'sine', vol = 0.15) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch(e) {}
+        }
+        function playEatSound() { playTone(600, 0.06); setTimeout(() => playTone(800, 0.06), 60); }
+        function playTestHitSound() { playTone(500, 0.05); setTimeout(() => playTone(700, 0.05), 50); }
+        function playTestMissSound() { playTone(200, 0.1, 'sawtooth', 0.1); }
+        function playLevelSound() { 
+            playTone(400, 0.08); setTimeout(() => playTone(600, 0.08), 80); 
+            setTimeout(() => playTone(800, 0.08), 160); 
+            setTimeout(() => playTone(1000, 0.08), 240); 
+        }
+        function playGameOverSound() { playTone(300, 0.3, 'sawtooth', 0.15); setTimeout(() => playTone(200, 0.3, 'sawtooth', 0.15), 200); }
+        function playComboSound() { playTone(500, 0.05); setTimeout(() => playTone(700, 0.05), 50); setTimeout(() => playTone(900, 0.05), 100); }
+        
+        // ===== ذرات =====
+        function createParticles(x, y, color, count = 20, speedMul = 1) {
+            const container = document.getElementById('particles');
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const cx = rect.left + (x / scaleX);
+            const cy = rect.top + (y / scaleY);
+            for (let i = 0; i < count; i++) {
+                const p = document.createElement('div');
+                const size = Math.random() * 10 + 3;
+                const angle = Math.random() * Math.PI * 2;
+                const dist = (Math.random() * 120 + 40) * speedMul;
+                p.className = 'particle';
+                p.style.cssText = `
+                    left:${cx}px; top:${cy}px;
+                    width:${size}px; height:${size}px;
+                    background:${color};
+                    --tx:${Math.cos(angle)*dist}px;
+                    --ty:${Math.sin(angle)*dist}px;
+                    animation-duration:${Math.random()*0.4+0.4}s;
+                    box-shadow:0 0 30px ${color};
+                    border-radius:${Math.random()>0.5?'50%':'4px'};
+                `;
+                container.appendChild(p);
+                setTimeout(() => p.remove(), 1200);
+            }
+        }
+        
+        // ===== سیستم تعیین سطح پویا =====
+        function startTest() {
+            if (isTesting) return;
+            if (gameRunning) {
+                if (!confirm('تست سطح بازی فعلی رو متوقف میکنه. ادامه میدی؟')) return;
+                resetGame();
+            }
+            
+            isTesting = true;
+            testPhase = 'ready';
+            testHitCount = 0;
+            testMissCount = 0;
+            testReactionTimes = [];
+            testStartTime = Date.now();
+            currentTarget = null;
+            targetVisible = false;
+            
+            document.getElementById('testProgress').classList.add('active');
+            document.getElementById('testProgressBar').style.width = '0%';
+            document.getElementById('testStats').classList.add('active');
+            updateTestStats();
+            
+            setStatus('🧠 آماده‌ای؟ ۳... ۲... ۱...', 'testing');
+            
+            let count = 3;
+            const countInterval = setInterval(() => {
+                if (count > 0) {
+                    setStatus(`🧠 ${count}...`, 'testing');
+                    playTone(400 + count * 100, 0.1);
+                    count--;
+                } else {
+                    clearInterval(countInterval);
+                    startTestPhase();
+                }
+            }, 800);
+        }
+        
+        function startTestPhase() {
+            testPhase = 'testing';
+            testStartTime = Date.now();
+            testHitCount = 0;
+            testMissCount = 0;
+            testReactionTimes = [];
+            currentTarget = null;
+            targetVisible = false;
+            
+            setStatus('🎯 روی دایره‌ها کلیک کن! سریع!', 'testing');
+            
+            // اولین هدف رو نمایش بده
+            spawnNewTarget();
+            
+            // آپدیت progress bar
+            const progressInterval = setInterval(() => {
+                const elapsed = (Date.now() - testStartTime) / 1000;
+                const progress = Math.min(100, (elapsed / testDuration) * 100);
+                document.getElementById('testProgressBar').style.width = progress + '%';
+                updateTestStats();
+                
+                if (elapsed >= testDuration) {
+                    clearInterval(progressInterval);
+                    endTestPhase();
+                }
+            }, 100);
+            
+            // تایمر پایان تست
+            testLoop = setTimeout(() => {
+                endTestPhase();
+            }, testDuration * 1000);
+        }
+        
+        function spawnNewTarget() {
+            if (testPhase !== 'testing') return;
+            
+            // پنهان کردن هدف قبلی
+            targetVisible = false;
+            currentTarget = null;
+            
+            // موقعیت تصادفی جدید (با فاصله از لبه‌ها)
+            const margin = 2;
+            const x = Math.floor(Math.random() * (GRID_SIZE - margin * 2)) + margin;
+            const y = Math.floor(Math.random() * (GRID_SIZE - margin * 2)) + margin;
+            
+            currentTarget = { x, y, time: Date.now() };
+            targetVisible = true;
+            lastTargetTime = Date.now();
+            
+            // اگر هدف بیش از 1.5 ثانیه بمونه، به‌عنوان خطا حساب میشه
+            if (targetSpawnTimeout) clearTimeout(targetSpawnTimeout);
+            targetSpawnTimeout = setTimeout(() => {
+                if (targetVisible && testPhase === 'testing') {
+                    targetVisible = false;
+                    testMissCount++;
+                    updateTestStats();
+                    playTestMissSound();
+                    // هدف جدید بساز
+                    spawnNewTarget();
+                }
+            }, 1500);
+            
+            drawGame();
+        }
+        
+        function handleTargetClick(e) {
+            if (testPhase !== 'testing' || !targetVisible || !currentTarget) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            
+            let clientX, clientY;
+            if (e.touches) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+                e.preventDefault();
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+            
+            const mouseX = (clientX - rect.left) * scaleX;
+            const mouseY = (clientY - rect.top) * scaleY;
+            
+            const gridX = Math.floor(mouseX / CELL_SIZE);
+            const gridY = Math.floor(mouseY / CELL_SIZE);
+            
+            // بررسی برخورد با هدف
+            if (currentTarget && gridX === currentTarget.x && gridY === currentTarget.y) {
+                // ضربه موفق
+                const reactionTime = Date.now() - currentTarget.time;
+                testReactionTimes.push(reactionTime);
+                testHitCount++;
+                targetVisible = false;
+                
+                if (targetSpawnTimeout) {
+                    clearTimeout(targetSpawnTimeout);
+                    targetSpawnTimeout = null;
+                }
+                
+                playTestHitSound();
+                createParticles(
+                    currentTarget.x * CELL_SIZE + CELL_SIZE/2,
+                    currentTarget.y * CELL_SIZE + CELL_SIZE/2,
+                    '#a29bfe', 25
+                );
+                
+                updateTestStats();
+                
+                // هدف جدید بساز
+                setTimeout(() => {
+                    if (testPhase === 'testing') {
+                        spawnNewTarget();
+                    }
+                }, 50);
+            }
+        }
+        
+        function updateTestStats() {
+            document.getElementById('testHitCount').textContent = testHitCount;
+            document.getElementById('testMissCount').textContent = testMissCount;
+            
+            const avgTime = testReactionTimes.length > 0 
+                ? Math.round(testReactionTimes.reduce((a,b) => a+b, 0) / testReactionTimes.length) 
+                : 0;
+            document.getElementById('testAvgTime').textContent = avgTime;
+        }
+        
+        function endTestPhase() {
+            if (testPhase === 'result') return;
+            testPhase = 'result';
+            isTesting = false;
+            targetVisible = false;
+            currentTarget = null;
+            
+            if (testLoop) {
+                clearTimeout(testLoop);
+                testLoop = null;
+            }
+            if (targetSpawnTimeout) {
+                clearTimeout(targetSpawnTimeout);
+                targetSpawnTimeout = null;
+            }
+            
+            document.getElementById('testProgress').classList.remove('active');
+            
+            // محاسبه امتیاز نهایی
+            const avgReaction = testReactionTimes.length > 0 
+                ? testReactionTimes.reduce((a,b) => a+b, 0) / testReactionTimes.length 
+                : 999;
+            
+            const totalAttempts = testHitCount + testMissCount;
+            const accuracy = totalAttempts > 0 ? (testHitCount / totalAttempts) * 100 : 0;
+            
+            // تعیین سطح
+            let level;
+            if (testHitCount >= 25 && avgReaction < 300 && accuracy > 80) {
+                level = 'pro';
+            } else if (testHitCount >= 18 && avgReaction < 450 && accuracy > 70) {
+                level = 'hard';
+            } else if (testHitCount >= 10 && avgReaction < 650 && accuracy > 60) {
+                level = 'medium';
+            } else {
+                level = 'easy';
+            }
+            
+            currentLevel = level;
+            const levelData = LEVELS[level];
+            speed = levelData.speed;
+            baseSpeed = levelData.speed;
+            
+            // نمایش نتیجه
+            const resultHTML = `
+                🎯 <span class="level-result ${levelData.class}">${levelData.label}</span>
+                <span style="color:rgba(255,255,255,0.5);font-size:0.8em;">
+                    (${testHitCount} ضربه • ${Math.round(avgReaction)}ms پاسخ • ${Math.round(accuracy)}% دقت)
+                </span>
+            `;
+            document.getElementById('statusDisplay').innerHTML = resultHTML;
+            document.getElementById('statusDisplay').className = 'game-status success';
+            
+            // آپدیت نمایش سطح
+            updateLevelDisplay();
+            
+            playLevelSound();
+            createParticles(canvas.width/2, canvas.height/2, '#ffd700', 50);
+            flashScreen('#a29bfe');
+            
+            // ذخیره سطح
+            localStorage.setItem('snakeLevel', level);
+            
+            // آماده شروع بازی
+            initGame();
+            setStatus(`🎯 سطح شما: ${levelData.label} - ${levelData.desc}`, 'success');
+            
+            // مخفی کردن آمار
+            setTimeout(() => {
+                document.getElementById('testStats').classList.remove('active');
+            }, 3000);
+        }
+        
+        function updateLevelDisplay() {
+            const levelData = LEVELS[currentLevel];
+            const el = document.getElementById('levelDisplay');
+            el.textContent = levelData.label;
+            el.className = `value level-badge ${levelData.class}`;
+            document.getElementById('speedDisplay').textContent = speed;
+        }
+        
+        function flashScreen(color) {
+            const el = document.getElementById('flashOverlay');
+            el.style.background = `radial-gradient(circle, ${color}40, transparent)`;
+            el.classList.add('active');
+            setTimeout(() => el.classList.remove('active'), 200);
+        }
+        
+        // ===== توابع بازی =====
+        function initGame() {
+            const sx = Math.floor(GRID_SIZE/2), sy = Math.floor(GRID_SIZE/2);
+            snake = [{x:sx,y:sy},{x:sx-1,y:sy},{x:sx-2,y:sy}];
+            direction = {x:1,y:0};
+            nextDirection = {x:1,y:0};
+            score = 0;
+            comboCount = 0;
+            foodTimer = 0;
+            gameOver = false;
+            gamePaused = false;
+            specialFood = null;
+            bombFood = null;
+            cheatArmor = false;
+            updateDisplay();
+            spawnFood();
+            drawGame();
+        }
+        
+        function spawnFood() {
+            let newFood;
+            let attempts = 0;
+            do {
+                newFood = {
+                    x: Math.floor(Math.random() * GRID_SIZE),
+                    y: Math.floor(Math.random() * GRID_SIZE),
+                    type: 'normal'
+                };
+                attempts++;
+            } while ((isOnSnake(newFood.x, newFood.y) || 
+                     (specialFood && newFood.x === specialFood.x && newFood.y === specialFood.y) || 
+                     (bombFood && newFood.x === bombFood.x && newFood.y === bombFood.y)) && attempts < 100);
+            
+            const rand = Math.random();
+            if (rand < 0.08 && score > 3 && !specialFood) {
+                newFood.type = 'special';
+                specialFood = newFood;
+                setTimeout(() => { if (specialFood && !gameOver) specialFood = null; }, 4000);
+            } else if (rand < 0.12 && score > 5 && !bombFood) {
+                newFood.type = 'bomb';
+                bombFood = newFood;
+                setTimeout(() => { if (bombFood && !gameOver) bombFood = null; }, 3000);
+            } else {
+                food = newFood;
+            }
+        }
+        
+        function isOnSnake(x, y) { return snake.some(s => s.x === x && s.y === y); }
+        
+        function updateDisplay() {
+            document.getElementById('scoreDisplay').textContent = score;
+            document.getElementById('lengthDisplay').textContent = snake.length;
+            document.getElementById('highScoreDisplay').textContent = highScore;
+            document.getElementById('speedDisplay').textContent = speed;
+        }
+        
+        function setStatus(text, type = 'success') {
+            const el = document.getElementById('statusDisplay');
+            if (type === 'testing') {
+                el.innerHTML = text;
+            } else {
+                el.textContent = text;
+            }
+            el.className = `game-status ${type}`;
+        }
+        
+        function startGame() {
+            if (isTesting) return;
+            if (gameLoop) clearInterval(gameLoop);
+            
+            if (!currentLevel) {
+                const saved = localStorage.getItem('snakeLevel');
+                if (saved && LEVELS[saved]) {
+                    currentLevel = saved;
+                    const levelData = LEVELS[currentLevel];
+                    speed = levelData.speed;
+                    baseSpeed = levelData.speed;
+                    updateLevelDisplay();
+                }
+            }
+            
+            initGame();
+            gameRunning = true;
+            gameLoop = setInterval(updateGame, 1000 / speed);
+            setStatus(`🔥 بازی شروع شد! سطح: ${LEVELS[currentLevel].label}`, 'success');
+        }
+        
+        function togglePause() {
+            if (!gameRunning || gameOver || isTesting) return;
+            gamePaused = !gamePaused;
+            setStatus(gamePaused ? '⏸ مکث' : '🔥 ادامه...', gamePaused ? 'warning' : 'success');
+        }
+        
+        function resetGame() {
+            if (gameLoop) clearInterval(gameLoop);
+            if (testLoop) clearTimeout(testLoop);
+            if (targetSpawnTimeout) clearTimeout(targetSpawnTimeout);
+            gameRunning = false;
+            gamePaused = false;
+            gameOver = false;
+            isTesting = false;
+            testPhase = 'idle';
+            targetVisible = false;
+            currentTarget = null;
+            specialFood = null;
+            bombFood = null;
+            document.getElementById('testProgress').classList.remove('active');
+            document.getElementById('testStats').classList.remove('active');
+            initGame();
+            setStatus(`🔄 ریست شد. سطح: ${LEVELS[currentLevel]?.label || 'متوسط'}`, 'success');
+        }
+        
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.querySelector('.btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+        
+        function mobileMove(dir) {
+            if (!gameRunning || gamePaused || gameOver || isTesting) return;
+            if (dir === 'pause') { togglePause(); return; }
+            const moves = { 'up':{x:0,y:-1}, 'down':{x:0,y:1}, 'left':{x:-1,y:0}, 'right':{x:1,y:0} };
+            const newDir = moves[dir];
+            if (newDir && (direction.x !== -newDir.x || direction.y !== -newDir.y)) {
+                nextDirection = newDir;
+            }
+        }
+        
+        // ===== حلقه اصلی =====
+        function updateGame() {
+            if (gamePaused || gameOver || isTesting) return;
+            
+            direction = {...nextDirection};
+            const head = {...snake[0]};
+            head.x += direction.x;
+            head.y += direction.y;
+            
+            if (head.x < 0) head.x = GRID_SIZE - 1;
+            if (head.x >= GRID_SIZE) head.x = 0;
+            if (head.y < 0) head.y = GRID_SIZE - 1;
+            if (head.y >= GRID_SIZE) head.y = 0;
+            
+            if (isOnSnake(head.x, head.y)) {
+                endGame();
+                return;
+            }
+            
+            snake.unshift(head);
+            let ate = false;
+            
+            if (food && head.x === food.x && head.y === food.y) {
+                score++;
+                comboCount++;
+                foodTimer = 0;
+                ate = true;
+                playEatSound();
+                createParticles(head.x*CELL_SIZE + CELL_SIZE/2, head.y*CELL_SIZE + CELL_SIZE/2, '#ff6b6b', 20);
+                spawnFood();
+                updateDisplay();
+                
+                if (comboCount >= 3) {
+                    showCombo(comboCount);
+                    playComboSound();
+                    createParticles(canvas.width/2, canvas.height/2, '#ffd700', 30);
+                }
+                
+                if (score % 5 === 0 && speed < 30) {
+                    speed += 2;
+                    restartLoop();
+                    document.getElementById('speedDisplay').textContent = speed;
+                    setStatus(`⚡ سرعت افزایش یافت! ${speed}`, 'cheat');
+                    flashScreen('#ff6b6b');
+                }
+            } else if (specialFood && head.x === specialFood.x && head.y === specialFood.y) {
+                score += 3;
+                comboCount += 2;
+                foodTimer = 0;
+                ate = true;
+                playSpecialSound();
+                createParticles(head.x*CELL_SIZE + CELL_SIZE/2, head.y*CELL_SIZE + CELL_SIZE/2, '#ffd700', 40);
+                specialFood = null;
+                updateDisplay();
+                flashScreen('#ffd700');
+                setStatus('⭐ غذای ویژه! +۳', 'cheat');
+                setTimeout(() => setStatus(`🔥 بازی... سطح: ${LEVELS[currentLevel].label}`, 'success'), 800);
+            } else if (bombFood && head.x === bombFood.x && head.y === bombFood.y) {
+                score = Math.max(0, score - 2);
+                comboCount = 0;
+                foodTimer = 0;
+                ate = true;
+                playBombSound();
+                createParticles(head.x*CELL_SIZE + CELL_SIZE/2, head.y*CELL_SIZE + CELL_SIZE/2, '#ff0000', 50);
+                bombFood = null;
+                updateDisplay();
+                flashScreen('#ff0000');
+                setStatus('💥 بمب! -۲ امتیاز', 'danger');
+                setTimeout(() => setStatus(`🔥 بازی... سطح: ${LEVELS[currentLevel].label}`, 'success'), 800);
+                
+                if (snake.length > 3) {
+                    snake.pop();
+                    snake.pop();
+                }
+            } else {
+                snake.pop();
+                comboCount = Math.max(0, comboCount - 0.5);
+                foodTimer += 0.1;
+            }
+            
+            if (comboCount >= 5 && ate) {
+                document.getElementById('comboCountDisplay').textContent = Math.floor(comboCount);
+            }
+            
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('snakeHighScore', highScore.toString());
+                updateDisplay();
+                if (score % 10 === 0) {
+                    setStatus(`🏆 رکورد جدید! ${score}`, 'cheat');
+                    createParticles(canvas.width/2, canvas.height/2, '#ffd700', 50);
+                }
+            }
+            
+            drawGame();
+            updateDisplay();
+        }
+        
+        function playSpecialSound() { playTone(900, 0.06); setTimeout(() => playTone(1100, 0.06), 60); setTimeout(() => playTone(1300, 0.06), 120); }
+        function playBombSound() { playTone(200, 0.3, 'sawtooth', 0.2); }
+        
+        function restartLoop() {
+            if (gameLoop) {
+                clearInterval(gameLoop);
+                gameLoop = setInterval(updateGame, 1000 / speed);
+            }
+        }
+        
+        function endGame() {
+            gameOver = true;
+            gameRunning = false;
+            if (gameLoop) clearInterval(gameLoop);
+            playGameOverSound();
+            setStatus(`💀 پایان! امتیاز: ${score}`, 'danger');
+            flashScreen('#ff0000');
+            
+            for (let i = 0; i < 10; i++) {
+                setTimeout(() => {
+                    const seg = snake[Math.floor(Math.random() * snake.length)];
+                    if (seg) createParticles(seg.x*CELL_SIZE + CELL_SIZE/2, seg.y*CELL_SIZE + CELL_SIZE/2, '#ff6b6b', 10);
+                }, i * 80);
+            }
+            drawGame();
+        }
+        
+        function showCombo(count) {
+            const el = document.getElementById('comboDisplay');
+            el.textContent = `🔥 ${Math.floor(count)}x COMBO!`;
+            el.classList.remove('show');
+            void el.offsetWidth;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 600);
+        }
+        
+        // ===== رسم =====
+        function drawGame() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const grad = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 0, canvas.width/2, canvas.height/2, canvas.width/2);
+            grad.addColorStop(0, '#1a1a2e');
+            grad.addColorStop(0.5, '#0f0f1a');
+            grad.addColorStop(1, '#0a0e17');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            for (let i = 0; i <= GRID_SIZE; i++) {
+                ctx.strokeStyle = `rgba(255,255,255,${0.02 + 0.01 * Math.sin(i * 0.5)})`;
+                ctx.lineWidth = 0.5;
+                ctx.beginPath();
+                ctx.moveTo(i * CELL_SIZE, 0);
+                ctx.lineTo(i * CELL_SIZE, canvas.height);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(0, i * CELL_SIZE);
+                ctx.lineTo(canvas.width, i * CELL_SIZE);
+                ctx.stroke();
+            }
+            
+            // رسم هدف تست (دایره پویا)
+            if (targetVisible && currentTarget && testPhase === 'testing') {
+                const x = currentTarget.x * CELL_SIZE + CELL_SIZE/2;
+                const y = currentTarget.y * CELL_SIZE + CELL_SIZE/2;
+                const r = CELL_SIZE/2 - 2;
+                const pulse = 1 + 0.25 * Math.sin(Date.now() * 0.008);
+                
+                // درخشش
+                const glow = ctx.createRadialGradient(x, y, 0, x, y, r * 3);
+                glow.addColorStop(0, 'rgba(162, 155, 254, 0.3)');
+                glow.addColorStop(1, 'transparent');
+                ctx.fillStyle = glow;
+                ctx.beginPath();
+                ctx.arc(x, y, r * 3 * pulse, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // دایره اصلی
+                ctx.shadowColor = 'rgba(162, 155, 254, 0.6)';
+                ctx.shadowBlur = 30;
+                const grad2 = ctx.createRadialGradient(x-3, y-3, 0, x, y, r * pulse);
+                grad2.addColorStop(0, '#a29bfe');
+                grad2.addColorStop(0.7, '#6c5ce7');
+                grad2.addColorStop(1, '#4a2c8a');
+                ctx.fillStyle = grad2;
+                ctx.beginPath();
+                ctx.arc(x, y, r * pulse, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                
+                // آیکون هدف
+                ctx.fillStyle = 'rgba(255,255,255,0.9)';
+                ctx.font = 'bold 18px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('🎯', x, y + 1);
+            }
+            
+            // بمب
+            if (bombFood) drawBomb(bombFood);
+            // غذای ویژه
+            if (specialFood) drawSpecialFood(specialFood);
+            // غذای معمولی
+            if (food) drawFood(food);
+            
+            // مار (فقط در حالت بازی)
+            if (!isTesting || testPhase === 'result') {
+                drawSnake();
+            }
+            
+            animationFrame++;
+            for (let i = 0; i < 5; i++) {
+                const x = (i * 180 + animationFrame * 0.5) % canvas.width;
+                const y = (i * 130 + Math.sin(animationFrame * 0.02 + i * 1.5) * 50) % canvas.height;
+                ctx.fillStyle = `rgba(255, 50, 50, ${0.01 + 0.005 * Math.sin(animationFrame * 0.03 + i)})`;
+                ctx.beginPath();
+                ctx.arc(x, y, 2 + Math.sin(animationFrame * 0.02 + i) * 1, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        
+        function drawSnake() {
+            snake.forEach((seg, i) => {
+                const x = seg.x * CELL_SIZE, y = seg.y * CELL_SIZE;
+                const cx = x + CELL_SIZE/2, cy = y + CELL_SIZE/2;
+                const r = CELL_SIZE/2 - 3;
+                
+                if (i === 0) {
+                    const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, r + 20);
+                    glow.addColorStop(0, 'rgba(255,50,50,0.2)');
+                    glow.addColorStop(1, 'transparent');
+                    ctx.fillStyle = glow;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r + 20, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    ctx.shadowColor = 'rgba(255,50,50,0.3)';
+                    ctx.shadowBlur = 25;
+                    ctx.fillStyle = '#ff6b6b';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r + 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    
+                    let e1, e2;
+                    if (direction.x === 1) { e1={x:cx+7,y:cy-7}; e2={x:cx+7,y:cy+7}; }
+                    else if (direction.x === -1) { e1={x:cx-7,y:cy-7}; e2={x:cx-7,y:cy+7}; }
+                    else if (direction.y === -1) { e1={x:cx-7,y:cy-7}; e2={x:cx+7,y:cy-7}; }
+                    else { e1={x:cx-7,y:cy+7}; e2={x:cx+7,y:cy+7}; }
+                    
+                    ctx.shadowBlur = 8;
+                    ctx.fillStyle = '#fff';
+                    ctx.beginPath();
+                    ctx.arc(e1.x, e1.y, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(e2.x, e2.y, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    
+                    ctx.fillStyle = '#1a202c';
+                    ctx.beginPath();
+                    ctx.arc(e1.x + direction.x*3, e1.y + direction.y*3, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(e2.x + direction.x*3, e2.y + direction.y*3, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                } else {
+                    const pulse = 1 + 0.04 * Math.sin(animationFrame * 0.08 + i * 0.4);
+                    const c1 = i % 2 === 0 ? '#e74c3c' : '#c0392b';
+                    const c2 = i % 2 === 0 ? '#ff6b6b' : '#e74c3c';
+                    const grad = ctx.createRadialGradient(cx-3, cy-3, 0, cx, cy, r*pulse);
+                    grad.addColorStop(0, c2);
+                    grad.addColorStop(1, c1);
+                    ctx.shadowColor = 'rgba(255,50,50,0.1)';
+                    ctx.shadowBlur = 8;
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r*pulse, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+            });
+        }
+        
+        function drawFood(f) {
+            const x = f.x*CELL_SIZE + CELL_SIZE/2;
+            const y = f.y*CELL_SIZE + CELL_SIZE/2;
+            const r = CELL_SIZE/2 - 4;
+            const pulse = 1 + 0.12 * Math.sin(animationFrame * 0.06);
+            
+            const glow = ctx.createRadialGradient(x, y, 0, x, y, r*3);
+            glow.addColorStop(0, 'rgba(255,50,50,0.15)');
+            glow.addColorStop(1, 'transparent');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(x, y, r*3*pulse, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.shadowColor = 'rgba(255,50,50,0.3)';
+            ctx.shadowBlur = 20;
+            const grad = ctx.createRadialGradient(x-4, y-4, 0, x, y, r);
+            grad.addColorStop(0, '#ff6b6b');
+            grad.addColorStop(1, '#c0392b');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(x, y, r*pulse, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+        
+        function drawSpecialFood(f) {
+            const x = f.x*CELL_SIZE + CELL_SIZE/2;
+            const y = f.y*CELL_SIZE + CELL_SIZE/2;
+            const r = CELL_SIZE/2 - 3;
+            const pulse = 1 + 0.18 * Math.sin(animationFrame * 0.09);
+            
+            const glow = ctx.createRadialGradient(x, y, 0, x, y, r*4);
+            glow.addColorStop(0, 'rgba(255,215,0,0.2)');
+            glow.addColorStop(1, 'transparent');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(x, y, r*4*pulse, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.shadowColor = 'rgba(255,215,0,0.5)';
+            ctx.shadowBlur = 35;
+            ctx.fillStyle = '#ffd700';
+            const spikes = 5;
+            const outer = r * pulse;
+            const inner = outer * 0.4;
+            ctx.beginPath();
+            for (let i = 0; i < spikes*2; i++) {
+                const rad = i%2===0 ? outer : inner;
+                const angle = (i*Math.PI)/spikes - Math.PI/2 + animationFrame*0.04;
+                const px = x + rad*Math.cos(angle);
+                const py = y + rad*Math.sin(angle);
+                i===0 ? ctx.moveTo(px,py) : ctx.lineTo(px,py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.shadowColor = 'rgba(0,0,0,0.5)';
+            ctx.shadowBlur = 8;
+            ctx.fillText('⭐', x, y+1);
+            ctx.shadowBlur = 0;
+        }
+        
+        function drawBomb(f) {
+            const x = f.x*CELL_SIZE + CELL_SIZE/2;
+            const y = f.y*CELL_SIZE + CELL_SIZE/2;
+            const r = CELL_SIZE/2 - 3;
+            const pulse = 1 + 0.08 * Math.sin(animationFrame * 0.1);
+            
+            const glow = ctx.createRadialGradient(x, y, 0, x, y, r*3);
+            glow.addColorStop(0, 'rgba(255,0,0,0.2)');
+            glow.addColorStop(1, 'transparent');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(x, y, r*3*pulse, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.shadowColor = 'rgba(255,0,0,0.4)';
+            ctx.shadowBlur = 25;
+            ctx.fillStyle = '#1a1a1a';
+            ctx.beginPath();
+            ctx.arc(x, y, r*pulse, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            
+            ctx.fillStyle = '#ff6b6b';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.shadowColor = 'rgba(0,0,0,0.5)';
+            ctx.shadowBlur = 5;
+            ctx.fillText('💣', x, y+1);
+            ctx.shadowBlur = 0;
+        }
+        
+        // ===== رویدادهای ماوس و لمسی =====
+        canvas.addEventListener('click', (e) => {
+            if (testPhase === 'testing') {
+                handleTargetClick(e);
+            }
+        });
+        
+        canvas.addEventListener('touchstart', (e) => {
+            if (testPhase === 'testing') {
+                handleTargetClick(e);
+            }
+        }, { passive: false });
+        
+        // ===== کنترل کیبورد =====
+        document.addEventListener('keydown', (e) => {
+            const key = e.key;
+            if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','W','s','S','a','A','d','D',' ','r','R','t','T'].includes(key)) e.preventDefault();
+            
+            if (key === 'r' || key === 'R') { resetGame(); return; }
+            if (key === ' ') { togglePause(); return; }
+            if (key === 't' || key === 'T') { startTest(); return; }
+            if (!gameRunning || gamePaused || gameOver || isTesting) return;
+            
+            const moves = {
+                'ArrowUp':{x:0,y:-1}, 'ArrowDown':{x:0,y:1},
+                'ArrowLeft':{x:-1,y:0}, 'ArrowRight':{x:1,y:0},
+                'w':{x:0,y:-1}, 'W':{x:0,y:-1},
+                's':{x:0,y:1}, 'S':{x:0,y:1},
+                'a':{x:-1,y:0}, 'A':{x:-1,y:0},
+                'd':{x:1,y:0}, 'D':{x:1,y:0}
+            };
+            const newDir = moves[key];
+            if (newDir && (direction.x !== -newDir.x || direction.y !== -newDir.y)) {
+                nextDirection = newDir;
+            }
+        });
+        
+        // ===== شروع =====
+        const savedLevel = localStorage.getItem('snakeLevel');
+        if (savedLevel && LEVELS[savedLevel]) {
+            currentLevel = savedLevel;
+            speed = LEVELS[savedLevel].speed;
+            baseSpeed = LEVELS[savedLevel].speed;
+            updateLevelDisplay();
+            setStatus(`🎯 سطح قبلی: ${LEVELS[currentLevel].label} - دکمه 🧠 تست سطح رو بزن`, 'success');
+        } else {
+            updateLevelDisplay();
+            setStatus('🎯 دکمه <strong>🧠 تست سطح</strong> رو بزن تا سطحتو مشخص کنم!', 'success');
+        }
+        
+        document.getElementById('highScoreDisplay').textContent = highScore;
+        initGame();
+        
+        // حلقه انیمیشن
+        function animationLoop() {
+            if (!gamePaused && !gameOver && gameRunning && !isTesting) {
+                drawGame();
+            } else if (isTesting && testPhase === 'testing') {
+                drawGame();
+            }
+            requestAnimationFrame(animationLoop);
+        }
+        animationLoop();
+        
+        console.log('🔥 مار هوشمند!');
+        console.log('🧠 کلید T برای تست سطح پویا');
+        console.log('🎯 روی دایره‌ها کلیک کن تا ناپدید بشن و جای جدید بیان!');
+        console.log('🎯 سطح شما:', LEVELS[currentLevel].label);
+    </script>
+</body>
+</html>
